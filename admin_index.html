@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard • Pranic Healing Nigeria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f9fc;
+            color: #0b2a3b;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        :root {
+            --bluewell-blue: #0b4f8b;
+            --bluewell-deep: #063b67;
+            --bluewell-sky: #8fc9f0;
+            --bluewell-leaf: #3c9b4f;
+            --bluewell-sand: #f5f9fc;
+            --shadow-sm: 0 4px 12px rgba(0, 30, 60, 0.05);
+            --shadow-md: 0 8px 24px rgba(0, 40, 80, 0.08);
+            --radius-md: 20px;
+            --radius-sm: 12px;
+        }
+
+        /* ----- SIDEBAR ----- */
+        .sidebar {
+            width: 260px;
+            background: #ffffff;
+            border-right: 1px solid #e1f0f7;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #e1f0f7;
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            background: linear-gradient(145deg, var(--bluewell-blue), #1a6eb0);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--bluewell-deep);
+            line-height: 1.2;
+        }
+
+        .logo-text span {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #5c8ea5;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            padding: 20px 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: #4f7f95;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-item:hover {
+            background: #f0f6fc;
+            color: var(--bluewell-blue);
+        }
+
+        .nav-item.active {
+            background: #e0f2fa;
+            color: var(--bluewell-blue);
+            font-weight: 600;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: #ff6b6b;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        /* ----- ADMIN PROFILE (Fixed to bottom) ----- */
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e1f0f7;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .admin-profile:hover {
+            background: #f0f6fc;
+        }
+
+        .admin-profile img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .admin-profile h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--bluewell-deep);
+        }
+
+        .admin-profile small {
+            font-size: 0.7rem;
+            color: #5c8ea5;
+        }
+
+        .admin-profile .chevron {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: #8fb3c9;
+            transition: transform 0.2s;
+        }
+
+        .admin-profile.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* ----- DROP-UP MENU ----- */
+        .admin-dropup {
+            position: absolute;
+            bottom: 100%;
+            left: 16px;
+            right: 16px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 -4px 20px rgba(0, 20, 40, 0.1);
+            border: 1px solid #e1f0f7;
+            margin-bottom: 8px;
+            display: none;
+            overflow: hidden;
+            animation: dropupFade 0.2s ease;
+        }
+
+        .admin-dropup.show {
+            display: block;
+        }
+
+        @keyframes dropupFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropup-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            color: #4f7f95;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.2s;
+            border-bottom: 1px solid #f0f6fc;
+        }
+
+        .dropup-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropup-item:hover {
+            background: #f0f6fc;
+            color: var(--bluewell-blue);
+        }
+
+        .dropup-item i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .dropup-item.logout {
+            color: #c53030;
+        }
+
+        .dropup-item.logout:hover {
+            background: #fde8e8;
+            color: #c53030;
+        }
+
+        /* ----- MAIN CONTENT ----- */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+            background: #f5f9fc;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-title h1 {
+            font-size: 1.8rem;
+            color: var(--bluewell-deep);
+            font-weight: 700;
+        }
+
+        .page-title p {
+            color: #5c8ea5;
+            font-size: 0.9rem;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-box {
+            background: white;
+            border: 1px solid #e1f0f7;
+            border-radius: 40px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box i {
+            color: #8fb3c9;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 0.9rem;
+            width: 200px;
+        }
+
+        .btn-icon {
+            background: white;
+            border: 1px solid #e1f0f7;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f7f95;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: #f0f6fc;
+            color: var(--bluewell-blue);
+        }
+
+        /* ----- STATS CARDS ----- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue { background: #e0f2fa; color: var(--bluewell-blue); }
+        .stat-icon.green { background: #e0f7e9; color: var(--bluewell-leaf); }
+        .stat-icon.gold { background: #fef3d9; color: #c9a25e; }
+        .stat-icon.purple { background: #f0e6ff; color: #7c3aed; }
+
+        .stat-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--bluewell-deep);
+            line-height: 1.2;
+        }
+
+        .stat-info p {
+            font-size: 0.8rem;
+            color: #5c8ea5;
+            font-weight: 500;
+        }
+
+        .stat-trend {
+            margin-left: auto;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+
+        .trend-up { background: #e0f7e9; color: #0e8f5e; }
+        .trend-down { background: #fde8e8; color: #c53030; }
+
+        /* ----- CHARTS SECTION ----- */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--bluewell-deep);
+        }
+
+        .chart-header select {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #e1f0f7;
+            background: white;
+            font-size: 0.8rem;
+            color: #4f7f95;
+            outline: none;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        .doughnut-wrapper {
+            position: relative;
+            height: 250px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* ----- TABLES SECTION ----- */
+        .table-section {
+            background: white;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e1f0f7;
+        }
+
+        .table-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--bluewell-deep);
+        }
+
+        .table-header a {
+            color: var(--bluewell-blue);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 14px 20px;
+            background: #f9fdff;
+            color: #5c8ea5;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f0f6fc;
+            color: #2b5d76;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover {
+            background: #f9fdff;
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-cell img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active { background: #e0f7e9; color: #0e8f5e; }
+        .status-pending { background: #fef3d9; color: #b57b0b; }
+        .status-inactive { background: #fde8e8; color: #c53030; }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #8fb3c9;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            color: var(--bluewell-blue);
+        }
+
+        /* ----- ACTIVITY GRID (3 cards max per row) ----- */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .activity-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--bluewell-deep);
+        }
+
+        .activity-header a {
+            color: var(--bluewell-blue);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .activity-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f6fc;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.green { background: #e0f7e9; color: #0e8f5e; }
+        .activity-icon.blue { background: #e0f2fa; color: var(--bluewell-blue); }
+        .activity-icon.gold { background: #fef3d9; color: #b57b0b; }
+        .activity-icon.purple { background: #f0e6ff; color: #7c3aed; }
+        .activity-icon.red { background: #fde8e8; color: #c53030; }
+
+        .activity-info h5 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--bluewell-deep);
+            line-height: 1.2;
+        }
+
+        .activity-info p {
+            font-size: 0.75rem;
+            color: #5c8ea5;
+        }
+
+        .activity-time {
+            margin-left: auto;
+            font-size: 0.7rem;
+            color: #8fb3c9;
+            white-space: nowrap;
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 1200px) {
+            .activity-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar-header .logo-text,
+            .nav-item span,
+            .admin-profile div,
+            .admin-profile .chevron {
+                display: none;
+            }
+            .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+            .main-content {
+                margin-left: 80px;
+            }
+            .activity-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-profile {
+                justify-content: center;
+            }
+            .admin-dropup {
+                left: 8px;
+                right: 8px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+            .sidebar {
+                display: none;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+            <div class="logo-text">
+                Admin Panel
+                <span>Pranic Healing NG</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active">
+                <i class="fas fa-th-large"></i> <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-users"></i> <span>Users</span> <span class="badge">12</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-heartbeat"></i> <span>Healing Requests</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-file-medical-alt"></i> <span>Healing Protocols</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-user-md"></i> <span>Healers & Instructors</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-users-cog"></i> <span>Pranic Groups</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-graduation-cap"></i> <span>Training</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-calendar-alt"></i> <span>Events</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-store"></i> <span>Store Orders</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-chart-line"></i> <span>Reports</span>
+            </a>
+        </nav>
+
+        <!-- ADMIN PROFILE WITH DROP-UP (Fixed to bottom) -->
+        <div class="sidebar-footer">
+            <div class="admin-dropup" id="adminDropup">
+                <a href="#" class="dropup-item">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <a href="#" class="dropup-item logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+            <div class="admin-profile" id="adminProfile">
+                <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?q=80&w=100&auto=format&fit=crop" alt="Admin">
+                <div>
+                    <h4>Admin User</h4>
+                    <small>Super Admin</small>
+                </div>
+                <i class="fas fa-chevron-up chevron"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="page-title">
+                <h1>Dashboard Overview</h1>
+                <p>Welcome back, here's what's happening today.</p>
+            </div>
+            <div class="top-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button class="btn-icon"><i class="fas fa-bell"></i></button>
+                <button class="btn-icon"><i class="fas fa-cog"></i></button>
+            </div>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <h3>2,350</h3>
+                    <p>Total Users</p>
+                </div>
+                <span class="stat-trend trend-up">+12%</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-heartbeat"></i></div>
+                <div class="stat-info">
+                    <h3>1,284</h3>
+                    <p>Healing Requests</p>
+                </div>
+                <span class="stat-trend trend-up">+8%</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="fas fa-shopping-cart"></i></div>
+                <div class="stat-info">
+                    <h3>₦4.8M</h3>
+                    <p>Total Revenue</p>
+                </div>
+                <span class="stat-trend trend-up">+23%</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-graduation-cap"></i></div>
+                <div class="stat-info">
+                    <h3>582</h3>
+                    <p>Course Enrollments</p>
+                </div>
+                <span class="stat-trend trend-down">-5%</span>
+            </div>
+        </div>
+
+        <!-- CHARTS SECTION -->
+        <div class="charts-grid">
+            <!-- Line Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Revenue & Healing Sessions</h3>
+                    <select>
+                        <option>Last 6 Months</option>
+                        <option>Last Year</option>
+                    </select>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Doughnut Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Healing Request Status</h3>
+                </div>
+                <div class="doughnut-wrapper">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT HEALING REQUESTS TABLE -->
+        <div class="table-section">
+            <div class="table-header">
+                <h3>Recent Healing Requests</h3>
+                <a href="#">View All →</a>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Assigned Healer</th>
+                        <th>Issue</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ngozi Okafur</td>
+                        <td>Unassigned</td>
+                        <td>Stress & Anxiety</td>
+                        <td>Dec 10, 2026</td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td><a href="#" style="color: var(--bluewell-blue); font-weight: 600; text-decoration: none;">View</a></td>
+                    </tr>
+                    <tr>
+                        <td>Emeka Wilson</td>
+                        <td>Adebayo O.</td>
+                        <td>Autism Support</td>
+                        <td>Dec 10, 2026</td>
+                        <td><span class="status-badge status-active">Approved</span></td>
+                        <td><a href="#" style="color: var(--bluewell-blue); font-weight: 600; text-decoration: none;">View</a></td>
+                    </tr>
+                    <tr>
+                        <td>Amina Yusuf</td>
+                        <td>Chidi N.</td>
+                        <td>Depression</td>
+                        <td>Dec 09, 2026</td>
+                        <td><span class="status-badge status-pending">In Progress</span></td>
+                        <td><a href="#" style="color: var(--bluewell-blue); font-weight: 600; text-decoration: none;">View</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- RECENT ACTIVITY GRID (3 cards per row, 2 rows) -->
+        <div class="activity-grid">
+            <!-- Row 1: Card 1 -->
+            <div class="activity-card">
+                <div class="activity-header">
+                    <h3>Recent Store Sales</h3>
+                    <a href="#">View All →</a>
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon green"><i class="fas fa-book"></i></div>
+                        <div class="activity-info">
+                            <h5>Pranic Healing Book</h5>
+                            <p>₦15,000 · Chioma A.</p>
+                        </div>
+                        <span class="activity-time">2m ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon blue"><i class="fas fa-gem"></i></div>
+                        <div class="activity-info">
+                            <h5>Healing Crystals Set</h5>
+                            <p>₦25,000 · Emeka O.</p>
+                        </div>
+                        <span class="activity-time">15m ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon gold"><i class="fas fa-fire"></i></div>
+                        <div class="activity-info">
+                            <h5>Natural Incense Sticks</h5>
+                            <p>₦3,500 · Fatima Y.</p>
+                        </div>
+                        <span class="activity-time">1h ago</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Row 1: Card 2 -->
+            <div class="activity-card">
+                <div class="activity-header">
+                    <h3>Recent Training Enrolments</h3>
+                    <a href="#">View All →</a>
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon purple"><i class="fas fa-user-graduate"></i></div>
+                        <div class="activity-info">
+                            <h5>Basic Pranic Healing</h5>
+                            <p>Chidi N. · Lagos</p>
+                        </div>
+                        <span class="activity-time">5m ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon blue"><i class="fas fa-user-graduate"></i></div>
+                        <div class="activity-info">
+                            <h5>Advanced Pranic Healing</h5>
+                            <p>Amina Y. · Abuja</p>
+                        </div>
+                        <span class="activity-time">30m ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon green"><i class="fas fa-user-graduate"></i></div>
+                        <div class="activity-info">
+                            <h5>Crystal Healing</h5>
+                            <p>Adebayo O. · Enugu</p>
+                        </div>
+                        <span class="activity-time">2h ago</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Row 1: Card 3 -->
+            <div class="activity-card">
+                <div class="activity-header">
+                    <h3>User Traffic</h3>
+                    <a href="#">View Report →</a>
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon blue"><i class="fas fa-desktop"></i></div>
+                        <div class="activity-info">
+                            <h5>Desktop</h5>
+                            <p>1,240 sessions</p>
+                        </div>
+                        <span class="activity-time">62%</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon green"><i class="fas fa-mobile-alt"></i></div>
+                        <div class="activity-info">
+                            <h5>Mobile</h5>
+                            <p>760 sessions</p>
+                        </div>
+                        <span class="activity-time">38%</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon purple"><i class="fas fa-globe"></i></div>
+                        <div class="activity-info">
+                            <h5>Top Country</h5>
+                            <p>Nigeria (85%)</p>
+                        </div>
+                        <span class="activity-time">Live</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Row 2: Card 4 -->
+            <div class="activity-card">
+                <div class="activity-header">
+                    <h3>Twin Heart Meditations</h3>
+                    <a href="#">View All →</a>
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon purple"><i class="fas fa-om"></i></div>
+                        <div class="activity-info">
+                            <h5>Morning Session</h5>
+                            <p>85 participants</p>
+                        </div>
+                        <span class="activity-time">Today</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon blue"><i class="fas fa-om"></i></div>
+                        <div class="activity-info">
+                            <h5>Evening Session</h5>
+                            <p>42 participants</p>
+                        </div>
+                        <span class="activity-time">Today</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon green"><i class="fas fa-om"></i></div>
+                        <div class="activity-info">
+                            <h5>Weekend Special</h5>
+                            <p>120 participants</p>
+                        </div>
+                        <span class="activity-time">Sat</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Row 2: Card 5 -->
+            <div class="activity-card">
+                <div class="activity-header">
+                    <h3>User Complaints</h3>
+                    <a href="#">View All →</a>
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="activity-info">
+                            <h5>Payment issue</h5>
+                            <p>Ticket #1042 · High</p>
+                        </div>
+                        <span class="activity-time">1h ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon gold"><i class="fas fa-exclamation-circle"></i></div>
+                        <div class="activity-info">
+                            <h5>Healer not responding</h5>
+                            <p>Ticket #1041 · Medium</p>
+                        </div>
+                        <span class="activity-time">3h ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon blue"><i class="fas fa-info-circle"></i></div>
+                        <div class="activity-info">
+                            <h5>Course access</h5>
+                            <p>Ticket #1040 · Low</p>
+                        </div>
+                        <span class="activity-time">5h ago</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Row 2: Card 6 -->
+            <div class="activity-card">
+                <div class="activity-header">
+                    <h3>Latest Testimonials</h3>
+                    <a href="#">View All →</a>
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon green"><i class="fas fa-quote-left"></i></div>
+                        <div class="activity-info">
+                            <h5>Chioma A.</h5>
+                            <p>"Migraines vanished after 3 sessions!"</p>
+                        </div>
+                        <span class="activity-time">2h ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon blue"><i class="fas fa-quote-left"></i></div>
+                        <div class="activity-info">
+                            <h5>Emeka O.</h5>
+                            <p>"The Twin Hearts meditation changed my life."</p>
+                        </div>
+                        <span class="activity-time">1d ago</span>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon purple"><i class="fas fa-quote-left"></i></div>
+                        <div class="activity-info">
+                            <h5>Fatima Y.</h5>
+                            <p>"Very professional and caring healers."</p>
+                        </div>
+                        <span class="activity-time">2d ago</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- RECENT USERS TABLE -->
+        <div class="table-section">
+            <div class="table-header">
+                <h3>Recent Users</h3>
+                <a href="#">View All →</a>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=100&auto=format&fit=crop" alt="User">
+                                <div>
+                                    <strong>Chioma A.</strong><br>
+                                    <small>chioma@example.com</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Customer</td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                        <td>Dec 10, 2026</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn"><i class="fas fa-eye"></i></button>
+                                <button class="action-btn"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100&auto=format&fit=crop" alt="User">
+                                <div>
+                                    <strong>Emeka O.</strong><br>
+                                    <small>emeka@example.com</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Healer</td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                        <td>Dec 8, 2026</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn"><i class="fas fa-eye"></i></button>
+                                <button class="action-btn"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=100&auto=format&fit=crop" alt="User">
+                                <div>
+                                    <strong>Fatima Y.</strong><br>
+                                    <small>fatima@example.com</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Customer</td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td>Dec 5, 2026</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn"><i class="fas fa-eye"></i></button>
+                                <button class="action-btn"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=100&auto=format&fit=crop" alt="User">
+                                <div>
+                                    <strong>Adebayo O.</strong><br>
+                                    <small>adebayo@example.com</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Healer</td>
+                        <td><span class="status-badge status-inactive">Inactive</span></td>
+                        <td>Nov 28, 2026</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn"><i class="fas fa-eye"></i></button>
+                                <button class="action-btn"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- CHART.JS SCRIPTS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // ----- Admin Dropup Toggle -----
+            const adminProfile = document.getElementById('adminProfile');
+            const adminDropup = document.getElementById('adminDropup');
+
+            adminProfile.addEventListener('click', function(e) {
+                e.stopPropagation();
+                adminDropup.classList.toggle('show');
+                adminProfile.classList.toggle('open');
+            });
+
+            // Close dropup when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!adminProfile.contains(e.target) && !adminDropup.contains(e.target)) {
+                    adminDropup.classList.remove('show');
+                    adminProfile.classList.remove('open');
+                }
+            });
+
+            // ----- Charts -----
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 20,
+                            font: { family: 'Inter', size: 12 }
+                        }
+                    }
+                }
+            };
+
+            const revenueCtx = document.getElementById('revenueChart');
+            if (revenueCtx) {
+                new Chart(revenueCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [
+                            {
+                                label: 'Revenue (₦)',
+                                data: [3200000, 3800000, 4200000, 3900000, 4500000, 4850000],
+                                borderColor: '#0b4f8b',
+                                backgroundColor: 'rgba(11, 79, 139, 0.1)',
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#0b4f8b',
+                                pointRadius: 4,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Healing Sessions',
+                                data: [820, 950, 1100, 1050, 1200, 1284],
+                                borderColor: '#3c9b4f',
+                                backgroundColor: 'transparent',
+                                borderDash: [5, 5],
+                                tension: 0.4,
+                                pointBackgroundColor: '#3c9b4f',
+                                pointRadius: 4,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        ...commonOptions,
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                grid: { color: '#f0f6fc' },
+                                ticks: { callback: (value) => '₦' + (value/1000000) + 'M' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                grid: { drawOnChartArea: false }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx) {
+                new Chart(statusCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pending', 'Approved', 'Assigned', 'In Progress'],
+                        datasets: [{
+                            data: [15, 56, 18, 11],
+                            backgroundColor: ['#b57b0b', '#0e8f5e', '#0b4f8b', '#7c3aed'],
+                            borderWidth: 0,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 12,
+                                    padding: 15,
+                                    font: { family: 'Inter', size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
